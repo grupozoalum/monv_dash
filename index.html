@@ -434,7 +434,7 @@ select.in{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xml
         <ol>
           <li>En Firebase Console abre <b>Authentication › Sign-in method</b> y activa <b>Correo electrónico/contraseña</b>.</li>
           <li>En <b>Authentication › Users</b> crea tu usuario con tu correo y contraseña.</li>
-          <li>En <b>Firestore › Reglas</b> pega las reglas de MOOV y cambia <code>TU_CORREO</code> por tu correo.</li>
+          <li>En <b>Firestore › Reglas</b> pega las reglas de MOOV. Si usas una cuenta distinta a la de admin, agrega su UID en <code>esAdminMoov</code>.</li>
         </ol>
       </details>
     </form>
@@ -763,7 +763,7 @@ async function run(fn, okMsg){
 }
 function fbMsg(e){
   const c = e?.code || "";
-  if (c.includes("permission-denied")) return "Firestore rechazó el cambio. Revisa que tu correo esté en las reglas de Firestore.";
+  if (c.includes("permission-denied")) return "Firestore rechazó el cambio. Revisa que tu cuenta tenga permiso en esAdminMoov (reglas de Firestore).";
   if (c.includes("unavailable")) return "Sin conexión con Firebase. Revisa tu internet.";
   if (c.includes("invalid-argument") && /longer than|exceeds/i.test(e.message||"")) return "El documento es demasiado grande. Quita o reduce fotos.";
   return e?.message || "Algo salió mal.";
@@ -837,7 +837,7 @@ function renderNav(){
 }
 function renderAlerts(){
   const errs = Object.entries(S.errors);
-  $("#alertBox").innerHTML = errs.length ? `<div class="alert">${ic("alert")}<div><b>No se pudo leer ${errs.map(([k]) => esc(k)).join(", ")}.</b> ${errs.some(([,c]) => String(c).includes("permission")) ? `Firestore no le da permiso a <code>${esc(S.user?.email)}</code>. Agrega este correo en las reglas de Firestore (función <code>isAdmin</code>) y recarga.` : esc(errs[0][1])}</div></div>` : "";
+  $("#alertBox").innerHTML = errs.length ? `<div class="alert">${ic("alert")}<div><b>No se pudo leer ${errs.map(([k]) => esc(k)).join(", ")}.</b> ${errs.some(([,c]) => String(c).includes("permission")) ? `Firestore no le da permiso a esta cuenta (${esc(S.user?.email)}). Agrega su UID <code>${esc(S.user?.uid)}</code> en la función <code>esAdminMoov</code> de tus reglas y recarga.` : esc(errs[0][1])}</div></div>` : "";
 }
 function render(force=false){
   renderNav(); renderAlerts();
